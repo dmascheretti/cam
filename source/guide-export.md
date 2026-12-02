@@ -2689,6 +2689,370 @@ Prof. Demir teaches by asking the class questions, and the oral will likely soun
 47. **Why does a multivariate chart beat two separate charts? Explain regions A, B and C.** Separate charts give a rectangle, the joint χ² (or T²) region is an ellipse tilted by the covariance. A: inside the rectangle, outside the ellipse = an out-of-control pair the separate charts miss (Type II). B: inside the ellipse, outside the rectangle on one variable = a false alarm (Type I). C: outside on both, inside the ellipse = two false alarms. The multivariate chart also keeps a single α instead of 1 − (1 − α)ᵖ, without the loss of power that Bonferroni's wider limits bring.
 48. **Five sensors, three features each (mean, peak-to-peak, standard deviation): which control chart, and why?** One value per window, so univariate charts would be I–MR: 15 I charts (30 with MR), and the familywise false-alarm rate explodes; Bonferroni (α/p) fixes α but widens every limit and raises β. Use one multivariate chart: Hotelling's T² for individual observations, with μ and Σ estimated in Phase 1 (Σ from successive differences; beta-distribution limit in Phase I, F in Phase II). With p = 15 > 10 the chart loses power, so first reduce with PCA and chart T² on the retained scores plus SSE on the residuals.
 49. **How would you build a control chart for parts inspected by a camera?** A raw image is millions of pixels, so extract a few features: grayscale → threshold/binarise → texture or shape descriptors (e.g. contrast, correlation, energy, homogeneity, edge or hole counts). Reduce them with PCA (e.g. 2 PCs for > 80% of the variance), design a T² chart (+ SSE) on in-control parts in Phase 1 (e.g. 23 fan covers), then flag new parts in Phase 2. Lighter than a deep-learning model and gives a statistically controlled false-alarm rate.
+50. **What do the four opening videos show, and how do they map to the course?** DMG Mori (milling, chip removal): the process is checked in the digital platform before it runs (5-axis simulation, collision checks, simulated measurement). Machina Labs (sheet metal, deformation): two robots form 3D parts incrementally without a dedicated die, i.e. flexible instead of fixed automation, but a robot's \~1 mm accuracy needs closed-loop control. BLM (laser welding, fusion): today every new part needs robot programming and every real part sits slightly off; the future is the machine finding the seam itself with vision/AI. Dark factory: fully automated, humans only do intellectual work. Together: the three process families, their automation, and the role of sensing.
+51. **Sand, die or investment casting: how do you choose?** Sand: disposable refractory mould, gravity filling, cheap tooling, any size and melt temperature, rough surface (Ra 6.3–25 µm, so machining afterwards), labour-intensive. Die: permanent steel die, pressure filling up to 1000 MPa, fast cycle and good surface (Ra 0.8–3.2 µm), but expensive tooling, so high volumes, and only Al, Mg, Zn (not steel in steel); the die wears, so the geometry drifts. Investment: wax pattern + ceramic shell, fine detail, long cycle. Decide by material, volume ("how many do I need?"), size and surface.
+52. **How do melting temperatures constrain casting?** Steel \~1500 °C, Ni \~1350, Al \~660, Mg \~630, Zn \~400 °C. The mould must survive the melt: Al can be cast in a steel die, steel cannot (they would weld together). Sand survives any melt but no force, hence gravity casting. The hotter the melt, the harder the handling and the radiation for operators; a 20 °C summer–winter difference is already \~3% of the Al melting point, a disturbance for the recipe.
+53. **MMA, TIG or MIG/MAG?** MMA: coated consumable electrode, no gas, high spatter, manual. TIG: non-consumable W electrode, inert gas, clean low-spatter welds, separate filler if any. MIG/MAG: consumable wire = filler, inert (MIG) or active CO₂ mix (MAG) gas, high deposition, easy to automate. More heat goes to the anode because electrons are lighter and faster than ions.
+54. **Use the heat balance A·P = w·h·v·E\_v to explain how to get deeper penetration, and why aluminium isn't automatically easier to weld.** h = A·P/(w·v·E\_v): deeper means more power, lower speed or a smaller seam (in practice keyhole mode). Al has a third of steel's E\_v (low T\_m and low density), but a low absorptivity at \~1 µm, so the absorbed share A drops and the required power can end up similar. Real powers are higher than the balance because of conduction losses.
+55. **Draw external turning and give the formulas for v, a\_p, t\_m and MRR.** (He likes drawings: cylinder with D₀ and D\_f, the tool, the feed direction, the dash-dot symmetry axis.) Cutting motion = workpiece rotation, feed = tool along the axis (mm/rev), depth = tool perpendicular. v = πD₀n/1000 \[m/min\] at the initial diameter; a\_p = (D₀ − D\_f)/2; t\_m = L/(f·n); MRR = v·f·a\_p (v in mm/min for mm³/min). Units must be right.
+56. **How do you compute the cutting force and power in turning, and what does each term depend on?** Force = pressure × area: F\_c = k\_c·A\_D with A\_D = f·a\_p, h\_D = f·sinκ\_r and k\_c = k\_cs/h\_D^x (Kronenberg, experimental). It depends on the workpiece material (k\_cs), tool material (x), tool geometry (κ\_r) and your parameters (f, a\_p); with 0 < x < 1 thinner chips cost more energy per volume. P ≈ F\_c·v\_c because v\_f ≪ v\_c; compare with the machine power × efficiency, and if it doesn't fit reduce a\_p (two passes), f or v\_c.
+57. **Shearing, bending and drawing all use a punch and a die: what makes the difference, and how do you estimate the force?** The tool geometry: sharp edges and a small clearance concentrate pressure and break the metal (shearing); controlled radii let it flow (bending); radii + a larger clearance (\~1.1t) + a blank holder that slows the flange give drawing. Force = stress × area, with the strength the process needs: F\_shear = σ\_UTS·b·h (rupture), F\_stretch = (σ\_UTS + σ\_y)/2·b·h, F\_bending = σ\_y·b·h²/L (flow over the die opening L). Read the strength from the flow curve (hot or cold, average flow stress if the strain varies).
+58. **Describe the CNC architecture: NCK, PLC and MMI, and what the NCK does step by step.** NCK = the fast kernel (real time, \~1 ms updates): interpreter (tool compensation, end points) → interpolator (velocity profiles per axis with real acceleration and deceleration) → error compensation (tabulated, e.g. backlash, or measured) → servo loops. PLC = slower sequential on/off logic: tool change, spindle on, coolant, door lock, I/O. MMI = the operator interface: edit, run, display. Positioning: motor → gearbox → ball screw → axis, with position/velocity feedback (closed loop; a stepper is open loop).
+59. **Explain the main ISO codes: G00/G01/G02/G03, G90/G91, G94/G95, G96/G97, G41/G42.** G00 rapid (no path, never to leave the material), G01 linear at feed F, G02/G03 arc CW/CCW (start + centre or radius + end, in the active plane G17/18/19). G90 absolute, G91 incremental (in turning X absolute on the diameter, incremental on the radius). G94 feed in mm/min (keeps the pace), G95 in mm/rev (keeps chip load and forces). G96 constant cutting speed (cap the rpm), G97 constant rpm. G41/G42 cutter radius compensation left/right, G40 off: you program the drawing dimensions. M-codes run before the motion of their block, at most 3 per block.
+60. **From CAD to ISO code: what does CAM produce, what is a post-processor, and how do you decide the number of passes?** CAM defines operations and the tool path and writes a universal CL-file (e.g. APT); the machine-specific post-processor translates it into that controller's ISO dialect (you pay mostly for post-processors). Passes: the insert's maximum depth of cut; the force and power from k\_c compared with the machine's power; surface quality (roughing passes, then a finishing pass at lower feed). Turning order: facing, external turning in passes, threading, grooving.
+61. **Robot vs CNC: compare them and say when you would use each.** CNC: ≤ 20–50 µm accuracy, > 50 N/µm stiffness, standard ISO programming, limited workspace: metal cutting with high forces. Robot: 100–200 µm, < 1 N/µm, larger and expandable workspace, flexible orientation, \~20–30% cheaper for equal workspace, but controller-specific programming, singularities and calibration issues: welding, polishing, AM, soft-material machining, incremental forming for small batches. They are complementary.
+62. **Explain robot frames and move instructions.** Pose = position + quaternion orientation. Base/world frame, tool frame with the TCP (torch or cutter tip), work-object frame on the part (re-teach only it if the part moves). RobTarget = pose + configuration (which joint solution) + external axes; JointTarget = joint angles. MoveL = straight TCP line (can hit singularities), MoveJ = joint interpolation (fast repositioning), MoveC = arc, MoveAbsJ = absolute joint angles. A weld program = air paths + process paths.
+63. **Natural tolerance vs specifications: what are the four cases, and what do they mean?** Specifications = target + tolerances (design intent); the natural tolerance interval is what the process actually makes. Too precise (much narrower): it works, but it's over-invested ("specify only what is needed"). Too imprecise (wider): nonconforming parts, a wrong set-up. Adequate: inside with margin and centred. Not accurate: narrow enough but off-centre, so re-centre. All of this needs a stable process; drifts such as tool wear move the interval over time, hence control charts first, then capability.
+64. **Which disturbances act on a manufacturing process? Classify them.** By input: material (sheet thickness varies, wrong material delivered), energy (supply fluctuations, a melt at 650 instead of 700 °C), information (wrong data), resources (wear or defects of tools, machines, fixtures), the process itself (someone changes the parameters). By nature: some shouldn't happen (unauthorised changes), some can be modelled (tool wear, Taylor), some are hard to control (factory temperature). The result: quality characteristics are random variables, and the outgoing information lets you learn and correct the inputs.
+65. **Machine learning vs deep learning: which monitoring method would you pick for which data?** ML: you design the features from process knowledge, then classify or chart them; DL: the network learns the features from raw data (images), needing more data and compute. Choice: few roughly normal features → univariate charts (L3.3–L3.4); many correlated, roughly normal features → PCA + T² + SSE (L3.5); non-normal, manifold or multimodal features → one-class SVM or KDE region; raw images → deep learning, or features + PCA when the model must be light. Mind "the green way" (accuracy vs computational cost) and explainability (XAI) for audits.
+
+## Recap quizzes by chapter
+
+A self-test to do after studying each chapter. **Easy** checks the basics (definitions, true/false, multiple choice), **medium** asks you to explain and compare, **hard** asks you to apply, calculate or connect chapters. Answer on paper or out loud first, then check. (On GitHub the answers are hidden until you click them.)
+
+### L0.0 Introduction to CAM
+
+**Easy — check the basics**
+
+1. Who are the two historical figures used as the frame of the course, and what does each stand for? **Answer:** Sakichi Toyoda = intelligent manufacturing (his loom stops when a thread breaks instead of mounting a faulty part). Walter Shewhart = embrace and measure variability, the root of statistical quality control.
+2. True or false: automation should aim at the maximum possible quality. **Answer:** False. Aim at good quality: maximum quality means higher cost.
+3. Which industrial revolution is "this course", and what characterises it? **Answer:** Industry 4.0 (about 2010): sensing and data. Industry 5.0 puts the human back in the system.
+
+**Medium — explain and compare**
+
+1. Give the four reasons to automate from the chair example. **Answer:** Productivity (lower cost per part); repeatability (process uncertainty shows up as quality problems); a faulty part sold to the market costs far more than a scrapped one (recalls, lost trust); flexibility to follow product changes (a phone takes about 1.5–2 years to market, a car about 5).
+2. An industrial 6-DOF robot positions to about 1 mm. Is that good enough? **Answer:** It depends on what you make: fine for handling, disastrous for incremental sheet forming (Machina Labs), where you need closed-loop control of where the part and the actuators are. About 0.5 mm if well calibrated; a human hair is about 70 µm.
+3. Name the three process families and the three blocks of the course. **Answer:** Melting/fusion (casting, welding), plastic deformation, chip removal. Blocks: process fundamentals → manufacturing automation → smart manufacturing.
+
+**Hard — apply and connect**
+
+1. DMG Mori and Machina Labs answer the same problem in two different ways. Which problem, and what do they say about automation? **Answer:** Making parts without long and costly set-ups. DMG Mori runs the process in the digital platform first (5-axis simulation, collision checks, even the measurement cycle). Machina Labs replaces a dedicated die (expensive and slow to make) with two robots that form the sheet incrementally: flexible instead of dedicated automation, paid for with a positioning accuracy that must be closed-loop controlled.
+2. Link Toyoda and Shewhart to an in-process monitoring system of the last part of the course. **Answer:** Learning the natural variability of a sensor signal and alarming on unusual variation with a control chart is Shewhart; stopping the machine automatically when the alarm fires, so no faulty part moves on, is Toyoda's loom. Together they are the course's goal: intelligent, variability-aware manufacturing.
+
+### L1.1 Manufacturing and automation – introduction
+
+**Easy — check the basics**
+
+1. Mechanisation, robotisation and computerisation replace which human capabilities? **Answer:** Power (muscle), manipulation, intelligence.
+2. List the levels of automation from top to bottom. Which way does data flow? **Answer:** Enterprise → plant → cell/system → machine → device. The flow is bidirectional.
+3. NC machine tools, industrial robots and PLCs are examples of: (a) fixed, (b) programmable, (c) flexible automation? **Answer:** (b) programmable.
+
+**Medium — explain and compare**
+
+1. Model error vs disturbance: what is the difference? Give an example of each. **Answer:** A model error is the uncertainty of the model itself and is affected by the control signal (a friction coefficient that varies from 0.09 to 0.145 with pressure, temperature and speed). A disturbance is everything beyond what the model should predict and is not affected by the control signal (springback after the main action, an unexpected obstacle or interruption).
+2. Why is Tesla's giga-casting fixed automation, and what is the risk? **Answer:** One dedicated die makes one part. Changing the part needs a new die (engineering and manufacturing), and the swap stops production for days, while automotive downtime costs millions of euros a day. The die is also the design owner's intellectual property.
+3. What does supervisory control do, and why does it need process models? **Answer:** It chooses the set-points from quality targets, constraints and models, e.g. not "keep the feed at 500 mm/min" but "which feed meets the quality target without excessive tool wear?". To answer it must predict how the process responds (e.g. cutting force = cutting pressure × chip area).
+
+**Hard — apply and connect**
+
+1. You must drill 10 holes in an engine block. When do you choose a fixed multi-spindle head, when a CNC machine, and what must you check before assuming that fixed is faster? **Answer:** It depends on the number of parts (many → fixed) and the number of variants (many → programmable). Compute the real cycle time first: drilling 10 holes at once generates large forces, and the dedicated tooling may cost more. Fixed is not automatically faster or cheaper.
+2. A robot mills wood quickly in the video but would be slow in metal. Explain it with the link between motion and process. **Answer:** A straight line needs six coordinated motors instead of one or two linear axes, and the arm is compliant, so cutting forces deflect it. Going faster raises the forces and the power, hence the deflection: "a robot without load moves fast, a robot trying to cut cannot". Position → velocity → forces.
+
+### L1.2 Transformation by solidification – casting
+
+**Easy — check the basics**
+
+1. In sand casting, what are the cope, the drag and the cores? **Answer:** Cope = top half of the mould, drag = bottom half, along the parting line; cores = inserts that form internal passages.
+2. Cold-chamber or hot-chamber die casting for aluminium alloys, and why? **Answer:** Cold chamber: the melt is ladled into a separate shot sleeve for each shot (slower, less wear, more precise). Hot chamber (gooseneck immersed in the melt) is for Zn and Mg.
+3. True or false: in sand casting the metal is pushed into the mould by a piston. **Answer:** False. Sand withstands any melt temperature but not force, so it is gravity casting: the speed comes only from the sprue height.
+
+**Medium — explain and compare**
+
+1. Why must the sprue be tapered? **Answer:** The metal accelerates as it falls (v = √(2gh)) and the flow rate Q = A·v is constant, so the section must shrink downwards. Otherwise the stream separates from the wall and aspirates air.
+2. What goes wrong if the mould fills too slowly, and if it fills too fast? **Answer:** Too slowly: the metal freezes before filling (incomplete parts, isolated liquid regions). Too fast: turbulence, entrapped air and porosity, and damage to the mould.
+3. Why does the MPC for wheel casting control the maximum die temperature per cycle instead of the metal temperature? **Answer:** You cannot put a sensor in the melt, so the die temperature is the proxy. Macro-shrinkage comes from liquid encapsulation: if the die temperatures near the critical region repeat the optimal cycle, the solidification path repeats. One value per cycle gives one target per cycle.
+
+**Hard — apply and calculate**
+
+1. A sprue is 25 cm tall with a 2 cm² base, and the cavity is 1,200 cm³. Find the velocity at the base, the flow rate and the minimum filling time. **Answer:** v = √(2·981·25) ≈ 221.5 cm/s; Q = 2·221.5 ≈ 443 cm³/s; T\_MF = 1,200/443 ≈ 2.7 s. It is a theoretical minimum: friction, bends and gate losses make the real time longer.
+2. A die-casting plunger of 30 cm² moves at 1.5 m/s through a 1.5 cm² gate into a 600 cm³ cavity. Find the gate velocity and the fill time, and say what you actually control on the machine. **Answer:** v\_g = (30/1.5)·1.5 = 30 m/s; Q = 30·10⁻⁴·1.5 = 4.5·10⁻³ m³/s, so t = 600·10⁻⁶/4.5·10⁻³ ≈ 0.13 s. You control the plunger force and velocity, not the pressure; losses are real but hard to measure (C\_d < 1).
+
+### L1.3 Transformation by fusion welding
+
+**Easy — check the basics**
+
+1. Order these by power density: laser, oxyfuel, arc, electron beam, resistance. **Answer:** Oxyfuel (\~10 W/mm²) < arc (\~50) < resistance (\~1,000) < laser (\~9,000) < electron beam (\~10,000).
+2. What is an autogenous weld? **Answer:** A fusion weld made without filler metal (typical of laser and electron-beam welding).
+3. Which zone of a good weld is usually the weakest? **Answer:** The heat-affected zone (HAZ): a good weld breaks near the HAZ, so a smaller seam (smaller HAZ) is usually safer.
+
+**Medium — explain and compare**
+
+1. TIG vs MIG/MAG: electrode and shielding gas? **Answer:** TIG: non-consumable tungsten electrode, inert gas (Ar, He). MIG/MAG: consumable wire that is also the filler; MIG uses inert gas, MAG an active mix with CO₂ that reacts with the pool.
+2. Conduction vs keyhole laser welding: threshold, mechanism, shape. **Answer:** Below about 10⁶ W/cm², conduction: absorbed at the surface, then conducted; wide, shallow pool. Above it, keyhole: vaporisation opens a vapour cavity held open by vapour pressure; narrow, deep pool and near-100% absorption by multiple reflections, but an unstable keyhole traps porosity.
+3. Why is a smaller spot more effective than more power for raising power density? **Answer:** PD ∝ P/d²: halving the spot quadruples the intensity, while doubling the power only doubles it. (Spot size is defined where the Gaussian peak falls to 13.5%.)
+
+**Hard — apply and calculate**
+
+1. A 2 kW laser is focused to 0.4 mm, then to 1 mm. Which regime do you expect in each case? **Answer:** 0.4 mm: PD = 2,000/(π·0.2²) ≈ 15,900 W/mm² ≈ 1.6·10⁶ W/cm² → keyhole. 1 mm: 2,000/(π·0.5²) ≈ 2,550 W/mm² ≈ 2.5·10⁵ W/cm² → conduction.
+2. Same weld (width 0.6 mm, depth 2 mm, speed 3 m/min) in an Al alloy (E\_v = 2.60 J/mm³, absorptivity 0.3) and in steel (E\_v = 7.56 J/mm³, absorptivity 0.8). Minimum laser power for each? **Answer:** Melted volume = 0.6·2·50 mm/s = 60 mm³/s. Al: 60·2.60/0.3 = 520 W. Steel: 60·7.56/0.8 ≈ 567 W. Al needs a third of the energy per volume, but its low absorptivity cancels most of the advantage. Real powers are higher because of conduction losses.
+
+### L1.4 Welding modelling and automation
+
+**Easy — check the basics**
+
+1. Name three ways to handle joint variability in robotic welding. **Answer:** Touch sensing (the torch closes an electrical circuit when it touches the part), through-arc tracking (path correction from the welding current), vision seam tracking (laser line + camera).
+2. True or false: a photodiode gives an absolute measurement of the penetration depth. **Answer:** False. It is indirect and needs teaching (an acceptance band built from reference welds). OCT measures the keyhole depth directly.
+3. What does a positioner control, unlike a spindle? **Answer:** Position (it holds the part in the best orientation); a spindle turns indefinitely and you control its velocity.
+
+**Medium — explain and compare**
+
+1. Distortion vs residual stress: same cause, different outcome. Explain, including the role of the fixture. **Answer:** Both come from thermal stresses caused by non-uniform heating and cooling. A free part distorts; a clamped part keeps residual stress, which can be released later (unclamping, machining) and move the part. The fixture is a process choice.
+2. Apply the four design questions to a microphone on a laser weld. **Answer:** (1) Measure the keyhole sound. (2) Separate it from noise with band-pass filtering, or learn its signature (FFT + model trained on many welds). (3) Timescale: a 10 mm weld at 30 mm/s lasts 0.33 s, and the sensor must be faster than the defect. (4) Act: if the signal says the depth drops, raise the power or lower the speed, from the heat balance.
+3. Camera vs photodiode vs OCT for monitoring a weld. **Answer:** Space vs time: a camera gives rich spatial data but a lower frame rate and heavy processing; a photodiode is a one-pixel camera, very fast but indirect; OCT gives the keyhole depth directly and fast.
+
+**Hard — apply and calculate**
+
+1. A defect forms within 5 ms. Option A: camera, 1 ms acquisition + 3 ms processing + 1 ms communication + 2 ms actuation. Option B: photodiode, 0.02 + 0.5 + 1 + 2 ms. Which can close the loop? **Answer:** A: 7 ms > 5 ms, too slow. B: 3.52 ms < 5 ms, usable, provided it observes a controllable state with enough SNR and samples above twice the process frequency.
+2. With the Rosenthal point source, estimate the centre-line cooling rate at the melting point of steel (k = 52 W/m·K, T − T₀ = 1475 K) for Q = 1 kW and v = 1 m/s. What speed keeps the same rate at Q = 10 kW? **Answer:** ∂T/∂t = 2πk(v/Q)(T − T₀)² = 2π·52·(1/1000)·1475² ≈ 7.1·10⁵ °C/s. The rate depends on v/Q, so 10× the power needs about 10× the speed (\~10 m/s); at 10 kW and 1 m/s it drops to \~7.1·10⁴ °C/s.
+
+### L1.5 Transformation by chip removal – turning and tool life
+
+**Easy — check the basics**
+
+1. A depth of cut of 2 mm reduces the diameter by how much? **Answer:** 4 mm (a\_p = (D₀ − D\_f)/2).
+2. Which wear is measured by VB, and where is crater wear? **Answer:** VB = flank wear (average), which affects dimensional accuracy and surface finish; crater wear is on the rake face, where the chip slides.
+3. True or false: tool life ends when the tool breaks. **Answer:** False. It ends when wear reaches the limit you choose (e.g. VB about 0.5 mm); after breakage the tool has already cut unreliable parts.
+
+**Medium — explain and compare**
+
+1. Where does Ra ≈ f²/(32r) come from, and when does it hold? **Answer:** Each revolution leaves the imprint of the nose radius with period f: R\_t = f²/(8r) and Ra ≈ R\_t/4. It holds only without vibration and without tool wear.
+2. Why not use a flat tool (r → ∞) to get Ra → 0? **Answer:** The flat face would rub on surface it isn't cutting, so friction heats and oxidises the surface; very large radii also leave a large imprint at the end of the cut. There is no single optimum.
+3. Name the three heat zones in cutting and what coolant does. **Answer:** Primary = shearing the material (useful); secondary = chip sliding on the rake face; tertiary = flank rubbing the new surface. Coolant lubricates (less friction) and carries heat away. About 98% of the energy becomes heat.
+
+**Hard — apply and calculate**
+
+1. D₀ = 60 mm → D\_f = 56 mm, n = 800 rpm, f = 0.25 mm/rev, L = 150 mm, r = 1.2 mm, κ\_r = 90°, k\_cs = 2000 N/mm², x = 0.25. Find v, t\_m, Ra, F\_c and P. **Answer:** a\_p = 2 mm; v = π·60·800/1000 ≈ 150.8 m/min; t\_m = 150/(0.25·800) = 0.75 min = 45 s; Ra = 0.25²/(32·1.2)·10³ ≈ 1.63 µm; h\_D = 0.25 mm, k\_c = 2000/0.25^0.25 ≈ 2828 N/mm², F\_c = 2828·0.25·2 ≈ 1414 N; P = 1414·150.8/60 ≈ 3.55 kW.
+2. Taylor tests give T = 8 min at 250 m/min and T = 30 min at 180 m/min. Find n, C and the life at 200 m/min. **Answer:** n = ln(250/180)/ln(30/8) ≈ 0.249; C = 250·8^0.249 ≈ 419 m/min; T = (419/200)^(1/0.249) ≈ 19.6 min. Two tests are enough because log T vs log v is a straight line.
+
+### L1.6 Milling, drilling and process control in machining
+
+**Easy — check the basics**
+
+1. In up milling, does the chip start thin or thick? **Answer:** Thin: it starts at zero thickness and grows, so the force increases and tends to lift the workpiece. In down milling the tooth enters at maximum thickness and the force drops to zero.
+2. How are f, f\_z and the feed velocity v\_f related? **Answer:** f = Z·f\_z (mm/rev) and v\_f = f\_z·Z·n (mm/min).
+3. True or false: face milling with the cutter over the part is pure up milling. **Answer:** False. It is both: up milling until the cutter axis, then down milling.
+
+**Medium — explain and compare**
+
+1. Forced vibration vs chatter. **Answer:** Forced vibration comes from an external periodic excitation and is easy to identify. Chatter is self-excited, from the interaction between the cut and the dynamic stiffness of machine, spindle, tool, part and fixture, which changes as material is removed. Remedies: stiffness, damping, parameters inside the stability lobes.
+2. Why do you sum torques, not forces, over the teeth, and when do you use the peak or the average method? **Answer:** Each tooth's force points in a different direction, but all torques act about the spindle axis. z ≤ 1: size on the peak (maximum chip thickness); z > 2: average chip thickness × number of teeth in contact; 1 < z < 2: compute numerically.
+3. ACO vs GAC, with an example each. **Answer:** ACO optimises a performance index during the cut by changing feed and speed (e.g. lower the feed where the axial depth grows to keep power roughly constant). GAC compensates geometric errors between parts or features (e.g. probe a shaft that grows conical with tool wear and correct the tool offset).
+
+**Hard — apply and calculate**
+
+1. Slab milling: D = 60 mm, Z = 4, n = 1000 rpm, f\_z = 0.1 mm, a\_e = 10 mm, a\_p = 10 mm, k\_cs = 1800 N/mm², x = 0.25. Find v\_f, MRR, the approach distance, the teeth in contact and the peak power. **Answer:** v\_f = 0.1·4·1000 = 400 mm/min; MRR = 10·10·400 = 40,000 mm³/min; A = √(10·50) ≈ 22.4 mm. cosφ = 1 − 2·10/60 → φ ≈ 48.2° = 0.841 rad; z = 0.841/(2π/4) ≈ 0.54 ≤ 1, so use the peak: h\_max = 0.1·sin48.2° ≈ 0.0745 mm, k\_c = 1800/0.0745^0.25 ≈ 3445 N/mm², F ≈ 3445·0.0745·10 ≈ 2570 N, T = 2570·0.03 ≈ 77 Nm, ω = 104.7 rad/s, P\_max ≈ 8.1 kW.
+2. Drill Ø20 mm, f = 0.15 mm/rev, v\_c = 100 m/min, k\_c = 2200 N/mm² (given), machine 5 kW at 85%. Is it feasible? **Answer:** Per lip A = (f/2)(D/2) = 0.75 mm², F = 1650 N acting at D/4 = 5 mm: T = 2·1650·0.005 = 16.5 Nm. n = 100,000/(π·20) ≈ 1592 rpm, ω ≈ 166.7 rad/s, P ≈ 2.75 kW < 4.25 kW available: feasible.
+
+### L1.7 Transformation by deformation: forming processes
+
+**Easy — check the basics**
+
+1. Blanking vs punching? **Answer:** In blanking the cut-out piece (blank) is the part; in punching the cut-out (slug) is scrap and the hole is the feature. The force is the same.
+2. What does a strain-hardening exponent n > 0 in the data tell you about the process? **Answer:** It is cold working (hot working has n → 0, no strain hardening).
+3. Which strength enters the force for shearing, and which for bending? **Answer:** Shearing: the UTS (you must break the metal). Bending: the yield strength (you only need it to flow).
+
+**Medium — explain and compare**
+
+1. Shearing and deep drawing look alike. Why does one cut and the other not? **Answer:** Drawing has radii on punch and die (shearing has sharp edges that concentrate pressure), a larger clearance (\~1.1t vs a small one) and a blank holder that slows the flange so it flows without wrinkling.
+2. Where and why does a deep-drawn cup fail? **Answer:** All the punch force reaches the flange through the walls, so the walls are in tension and tear near the bottom corner (most accumulated strain). The flange is in circumferential compression, so it wrinkles without a blank holder. Earing comes from anisotropy.
+3. Why use the average flow stress Kεⁿ/(1+n) instead of Kεⁿ? **Answer:** When the strain grows through the deformation zone (e.g. rolling: zero at entry, full at exit), the force depends on the average resistance, not the final one.
+
+**Hard — apply and calculate**
+
+1. Bend allowance for a 90° bend in 2 mm sheet with R = 6 mm, then with R = 3 mm. **Answer:** R = 6 ≥ 2t → K\_ba = 0.5: A\_b = 2π(90/360)(6 + 1) ≈ 11.0 mm. R = 3 < 2t → K\_ba = 0.33: A\_b = (π/2)(3 + 0.66) ≈ 5.75 mm. The neutral axis moves inwards in the hard bend.
+2. Sheet 500 mm wide, 2 mm thick, UTS = 400 MPa, σ\_y = 250 MPa, die opening 16 mm. Compare the shearing and the bending force with the slide models. **Answer:** F\_shear = 400·500·2 = 400 kN; F\_bending = 250·500·2²/16 ≈ 31 kN. Bending needs about a tenth of the force: it only needs yielding, over a bending lever.
+
+### L1.8 Sheet-metal forming control and automation
+
+**Easy — check the basics**
+
+1. True or false: a perfectly repeatable press stroke gives perfectly repeatable bend angles. **Answer:** False. The sheet varies (thickness, yield, E, hardening, anisotropy) and so does friction, so the angle varies unless the product state is measured or inferred.
+2. Where is the neutral axis in bending, and what happens to material near it? **Answer:** About 0.4t from the inner surface (closer for sharp bends). Near it the material stays elastic and pulls the part back after unloading: springback.
+3. Which actuator gives the highest force, which the finest motion? **Answer:** Hydraulic/servo-hydraulic for force (and it can control position, velocity and force during the stroke); piezoelectric for tiny, very precise motion.
+
+**Medium — explain and compare**
+
+1. Why measure both the loaded and the unloaded bend angle? **Answer:** Their difference is the springback. Laser triangulation or image analysis measures the angle with the punch in contact and after release (as in the CAM Shop).
+2. Why measure the punch–die relative position under load and not the encoder position? **Answer:** Under load the frame itself deflects (C-frame example), so the encoder can say the punch reached its position while the part reflects the deflection.
+3. Rank the springback control strategies. **Answer:** Open-loop overbend from tables (fails when the material changes) → direct feedback part to part on the stroke → model-based (partial bend, measure loaded and unloaded angles, fit the material parameters, compute the final stroke) → adaptive updating of the parameters (slower than the noise, faster than the drift).
+
+**Hard — apply and calculate**
+
+1. Steel sheet t = 1.5 mm, Y′ = 350 MPa, E′ = 224 GPa, bent over a punch radius r = 100 mm with a bend arc length of 50 mm (elastic–perfectly plastic). Find the radius after springback and the springback angle. **Answer:** 1/r − 1/r′ = 3Y′/(tE′) = 1050/336,000 = 0.003125 mm⁻¹, so 1/r′ = 0.01 − 0.003125 → r′ ≈ 145 mm. Δθ ≈ 50·0.003125 = 0.156 rad ≈ 9°.
+2. t = 2 mm, r = 200 mm, Y′ = 250 MPa, E′ = 224 GPa. Does the outer fibre yield, and how much of the thickness stays elastic? What residual stress remains at the outer surface? **Answer:** Outer strain z/r = 1/200 = 0.005 > ε\_y = 250/224,000 ≈ 0.00112, so it yields. z\_e = ε\_y·r ≈ 0.223 mm, so 2·0.223 = 0.446 mm ≈ 22% of the thickness is elastic core (large springback). After unloading the outer surface is at −Y/2 (compression), although it was in tension under load.
+
+### L1.9 Cost estimation in manufacturing
+
+**Easy — check the basics**
+
+1. What must hold between cost, price and value for a viable product? **Answer:** Cost < price < value.
+2. Fixed vs variable cost per unit as N grows? **Answer:** Fixed cost per unit F/N falls (infinite at N = 0); variable cost per unit v stays constant, so C\_unit tends to v.
+3. Why is the purchased material m/(1 − f) and not m? **Answer:** Part of the material becomes scrap (sprues, chips, trims): with scrap fraction f you must buy more than the part's mass.
+
+**Medium — explain and compare**
+
+1. Read the unit-cost model term by term: how can you reduce the cost? **Answer:** C\_unit = mC\_m/(1 − f) + C\_t/N + (C\_c/(L·t\_wo) + C\_oh)/Ṅ. Reduce scrap f, produce more parts N, load the machine more (L), produce faster (Ṅ). Convert t\_wo to hours.
+2. Why is a higher-technology process not automatically cheaper? **Answer:** It usually has higher tooling and capital costs, which only pay off above a crossover quantity. At small N tooling and capital dominate; at large N the time-related costs (overhead) dominate.
+3. Why is v\_min (minimum cost) lower than v\_max (maximum production rate)? **Answer:** The cost optimum also pays for the cutting edges (C\_e), so it favours longer tool life, i.e. a lower speed. Use v\_max when the machine is the bottleneck, and check that it is compatible with power, force, rigidity and finish.
+
+**Hard — apply and calculate**
+
+1. Process A: C\_t = €2,000, C\_c = €50,000, Ṅ = 10 parts/h. Process B: C\_t = €40,000, C\_c = €400,000, Ṅ = 100 parts/h. Both: C\_oh = €40/h, L = 0.5, t\_wo = 5 years, same material. Find the crossover quantity. **Answer:** Hours = 24·365·5·0.5 = 21,900 h. A: 2,000/N + (50,000/21,900 + 40)/10 ≈ 2,000/N + 4.23. B: 40,000/N + (400,000/21,900 + 40)/100 ≈ 40,000/N + 0.58. Equal when 38,000/N = 3.65 → N ≈ 10,400 parts; below it A is cheaper, above it B.
+2. Taylor n = 0.25, C = 300 m/min, tool change T\_t = 2 min, edge cost C\_e = €2, machine + overhead rate C\_r = €1.5/min. Find T and v for maximum production rate and for minimum cost. **Answer:** T\_max = (1/n − 1)·T\_t = 3·2 = 6 min, v\_max = 300/6^0.25 ≈ 192 m/min. T\_min = (1/n − 1)(T\_t + C\_e/C\_r) = 3·(2 + 1.33) = 10 min, v\_min = 300/10^0.25 ≈ 169 m/min. As expected, v\_min < v\_max.
+3. Price €30, part 0.5 kg at €8/kg with f = 0.2, C\_c = €200,000, L = 0.5, t\_wo = 5 years, Ṅ = 20 parts/h, C\_oh = €60/h, C\_t = €50,000. Break-even quantity? **Answer:** Material 0.5·8/0.8 = €5; capital 200,000/(21,900·20) ≈ €0.46; overhead 60/20 = €3. N\_BE = 50,000/(30 − 5 − 0.46 − 3) ≈ 2,320 parts.
+
+### L2.1 CNC machine tools
+
+**Easy — check the basics**
+
+1. Which axis is Z on any CNC machine, and which way is positive? **Answer:** The spindle axis; positive with the tool moving away from the workpiece.
+2. What do M03, M05, M06 and M30 do? **Answer:** Spindle clockwise, spindle stop, automatic tool change, end of program.
+3. Accuracy, repeatability, resolution: define each. **Answer:** Accuracy = average positioning error (bias); repeatability = spread of repeated positionings; resolution = smallest axis displacement. A machine can be very repeatable but wrong.
+
+**Medium — explain and compare**
+
+1. Why must you never disengage from the material with G00? **Answer:** In G00 each axis runs at its own rapid rate with no computed path, so the motion may not be a straight line, with a risk of jerks and collisions. First move away with G01, then rapid with G00.
+2. With G96 (constant cutting speed), why must you set a maximum spindle speed? **Answer:** n = v/(πD) goes to infinity as D → 0, e.g. when facing towards the centre. You cap the rpm and accept a lower v near the axis.
+3. Concentric vs zigzag pocketing? **Answer:** Concentric (offset) paths keep the tool engagement constant, so force and power stay steady; zigzag gives force jumps at the corners, where the engagement suddenly rises, with a risk of breaking the tool.
+
+**Hard — apply and calculate**
+
+1. Write the turning blocks: rapid to a safety point at Ø20, 2 mm from the face; turn Ø20 for 15 mm at 0.2 mm/rev; taper to Ø40 at Z−25; retract safely. What must be active before? **Answer:** N10 G00 X20 Z2 / N20 G01 Z-15 F0.2 / N30 G01 X40 Z-25 / N40 G01 X42 (move off the part) / N50 G00 X70 Z10. Before: feed in mm/rev (G95), spindle speed S and direction M03 (the spindle won't start without both), absolute coordinates G90 with X on the diameter.
+2. A spindle has constant torque up to its base speed of 1540 rpm and a rated power of 11 kW. What is its maximum torque, and is a cut needing 7 kW at 800 rpm feasible? **Answer:** T\_max = P/ω\_base = 11,000/(2π·1540/60) ≈ 68 Nm. At 800 rpm (ω ≈ 83.8 rad/s) the spindle can give at most 68·83.8 ≈ 5.7 kW: not feasible, it is torque-limited (the cut needs ≈ 84 Nm). Raise the speed, or reduce the depth or the feed.
+
+### L2.2 Robotic manipulators for manufacturing
+
+**Easy — check the basics**
+
+1. Joint types of a Cartesian robot, a SCARA and an articulated arm? **Answer:** Cartesian PPP, SCARA RRP, articulated RRR + a wrist (6 DOF). P = prismatic, R = revolute.
+2. Which move keeps the TCP on a straight line, MoveL or MoveJ? **Answer:** MoveL (it can stop at a singularity). MoveJ interpolates the joints, so the TCP path is not straight; it is used for fast repositioning.
+3. Typical stiffness of a CNC machine vs a robot? **Answer:** CNC > 50 N/µm; robot < 1 N/µm (with low natural frequencies).
+
+**Medium — explain and compare**
+
+1. Why refer all targets to a work-object frame? **Answer:** If the part moves, you re-teach only the work object instead of every point. The base frame is useless for the process; the TCP and the work object are what matter.
+2. Why can inverse kinematics have several, infinite or no solutions, and why do you specify the configuration (confdata)? **Answer:** Several arm configurations reach the same TCP pose; redundancy gives infinite ones; joint limits or reach give none. The configuration matters for collisions, stability under process forces, speed and avoiding singularities, so you choose it with process knowledge.
+3. Compare the programming methods. **Answer:** Online teach pendant: easiest, short set-up, less accurate. Offline coding: needs programming skill, no visual feedback, allows complex programs. Offline simulation: needs software skill, safe and cheap testing. Lead-through (cobots): move the arm by hand and store points.
+
+**Hard — apply and calculate**
+
+1. A milling force of 200 N acts on a robot (stiffness 1 N/µm) and on a CNC machine (50 N/µm). Compare the deflections. What force keeps the robot within 50 µm? **Answer:** Robot: 200 µm; CNC: 4 µm. To stay within 50 µm the robot can take only 50 N, hence soft materials (wood, foam, polymers), low-force paths or error compensation for robot machining.
+2. Deep drawing needs a €500k press and a €50k die; robotic incremental forming needs a €205k cell but costs about €200 more per part in time. Ignoring other costs, below which quantity is the robot cheaper? **Answer:** 550,000/N = 205,000/N + 200 → N = 345,000/200 ≈ 1,700 parts. For one-offs and small batches the robot wins (5 deep-drawn parts would cost €110k each); the difficulty moves to programming and process knowledge.
+
+### L3.1 Smart manufacturing – introduction
+
+**Easy — check the basics**
+
+1. What are the two questions of statistical process monitoring, and which tool answers each? **Answer:** Is the process stable (in statistical control)? → control charts. Is it capable of meeting the specifications? → capability analysis.
+2. Give a continuous and a discrete quality characteristic. **Answer:** Continuous: turned diameter, wall thickness, hardness, flatness. Discrete: number of scratches, number of nonconforming parts in a sample.
+3. Phase I vs Phase II? **Answer:** Phase I (design) estimates the control limits from in-control samples; Phase II (use) checks new samples against them, and a point outside signals a possible assignable cause.
+
+**Medium — explain and compare**
+
+1. The natural tolerance is narrow enough but off-centre. What does it mean and what do you do? **Answer:** The process is precise but not accurate (a bias, e.g. wrong machine settings): re-centre it.
+2. "Detect as early as possible": why does that depend on the volume? **Answer:** If you make millions, stopping after one bad part is early; if you make one part or one batch, finding the fault at the end is already too late, so "early" means during the process.
+3. Product monitoring vs process (signal) monitoring? **Answer:** Product: quality characteristics measured after production, hours or days of latency. Process: sensor signals during production, seconds of latency, and data that become complex, big, fast and multi-stream.
+
+**Hard — apply and connect**
+
+1. A pin must be 20 ± 0.05 mm. Natural tolerances: A 20.00 ± 0.01, B 20.00 ± 0.08, C 20.04 ± 0.02, D 20.00 ± 0.03. Classify each. **Answer:** A too precise (works but over-invested); B too imprecise (makes nonconforming parts); C narrow but off-centre: it reaches 20.06 > 20.05, so re-centre it; D adequate (inside with margin, centred). All of this holds only if the process is stable.
+2. A titanium bracket is milled for 20 h and inspected only at the end; a fault appears at hour 5. What is lost, and what would you do instead? **Answer:** The whole block and 20 h of machine time. Models set the process but don't see disturbances; intermittent measurements still stop the machine. Monitor in-process signals (vibration, spindle power, force), learn their in-control behaviour, and alarm during the cut. This is the shift from product to process monitoring.
+
+### L3.2 Smart manufacturing – sensing and data mining
+
+**Easy — check the basics**
+
+1. In-situ vs ex-situ? **Answer:** In-situ = the sensor is inside the machine where the process happens; ex-situ = outside it (metrology room, test facility).
+2. Frequency range of acoustic emission in machining, and the sampling it needs? **Answer:** About 100–500 kHz (AE in general \~100 kHz–1 MHz); sample at ≥ 1 MHz. Affordable because it is a 1-D signal.
+3. Where do you detect a broken tool: edge, factory or cloud? **Answer:** At the edge (ms–s): time-critical events must be handled next to the machine. Slow drifts (wear over hours, machine accuracy over months) can go to the factory or the cloud.
+
+**Medium — explain and compare**
+
+1. Direct vs indirect measurement, with an example of each. Why does the indirect one need data? **Answer:** Direct: the quality characteristic itself (laser scanner → geometry, touch probe → dimensions). Indirect: a process quantity as a proxy (cutting force → tool wear, AE → breakage). The link is a process model, and you need data to know "how high is high" without false alarms.
+2. Continuous vs burst acoustic emission? **Answer:** Continuous = stationary, from chip formation, friction and wear; burst = short and high-amplitude, from chipping, cracking or tool breakage.
+3. Why does welding need in-process monitoring more than machining or forming? **Answer:** A weld hides its defects inside (pores, lack of penetration), welds are safety-critical, and they are mostly made by robots whose positioning the sensors must also correct. A machined or formed part can be measured afterwards.
+
+**Hard — apply and calculate**
+
+1. A 3-tooth mill runs at 12,000 rpm, then a 4-tooth mill at 24,000 rpm. Find the tooth-passing frequencies. Can a dynamometer with \~1 kHz bandwidth follow them? **Answer:** 12,000/60·3 = 600 Hz (sample above 1.2 kHz; within the bandwidth, though harmonics may not be). 24,000/60·4 = 1,600 Hz: above the bandwidth, so the dynamometer can't resolve single teeth. Check the sensor against the phenomenon.
+2. A triaxial accelerometer is sampled at 25 kHz per axis with 2-byte samples during an 8 h shift. How much data, and what does it imply? **Answer:** 25,000·3·2·8·3600 ≈ 4.3 GB per shift from one sensor. Extract features at the edge (windows → RMS, peaks, band energy), store and send only those, and train the models on historical data in the cloud.
+
+### L3.3 Statistical process monitoring part 1 – SPC fundamentals
+
+**Easy — check the basics**
+
+1. With K = 3, what are α and ARL₀? **Answer:** α = 0.0027 (0.27%, 0.00135 per tail) and ARL₀ = 1/α ≈ 370 samples between false alarms.
+2. Type I vs Type II error? **Answer:** Type I (α) = false alarm: the process is in control but a point falls outside. Type II (β) = missed detection: the process is out of control but the point falls inside. Power = 1 − β.
+3. Which limits come from the customer, control limits or specification limits? **Answer:** Specification limits (fixed by design, applied to single parts). Control limits come from process data, apply to sample statistics (X̄, R, S) and only say whether the process is stable.
+
+**Medium — explain and compare**
+
+1. Common vs special (assignable) causes: what do you do about each? **Answer:** Common causes = natural variability from many small sources; reducing it means improving the process itself (management, investment). A special cause is a momentary fault (wrong setting, worn tool): find it, remove it and act on the parts.
+2. Why design the R chart before the X̄ chart? **Answer:** The X̄ limits use the dispersion (σ̂ = R̄/d₂, limits x̄̄ ± A₂R̄), so the dispersion must be in control first. A sample removed for a cause is removed from both charts.
+3. X̄–R, X̄–S or I–MR: when do you use each? **Answer:** X̄–R for small, constant subgroups (n ≤ 6); X̄–S for larger or variable n (more precise, uses every point); I–MR when only one value per sample is possible (one big part a day, continuous processes, KPIs, sensor features).
+
+**Hard — apply and calculate**
+
+1. Phase 1: 20 subgroups of n = 5 give x̄̄ = 50.02 mm and R̄ = 0.10 mm (A₂ = 0.577, D₃ = 0, D₄ = 2.114, d₂ = 2.326). Find the limits of both charts and σ̂. **Answer:** X̄: 50.02 ± 0.577·0.10 → \[49.962, 50.078\] mm. R: UCL = 2.114·0.10 = 0.211 mm, LCL = 0, CL = 0.10. σ̂ = 0.10/2.326 ≈ 0.043 mm.
+2. The mean shifts by 1.5σ. Compare n = 4 and n = 1 (K = 3, one sample per hour): β, ARL₁ and the average time to signal. **Answer:** β = Φ(3 − 1.5√n) − Φ(−3 − 1.5√n). n = 4: Φ(0) − Φ(−6) ≈ 0.50, ARL₁ = 2, ATS ≈ 2 h. n = 1: Φ(1.5) − Φ(−4.5) ≈ 0.933, ARL₁ ≈ 15, ATS ≈ 15 h. A larger n detects the same shift much sooner.
+
+### L3.4 Statistical process monitoring part 2 – in-process monitoring
+
+**Easy — check the basics**
+
+1. Name four time-domain features of a signal window. **Answer:** Any of: mean, standard deviation, skewness, kurtosis, peak, peak-to-peak, RMS, crest factor.
+2. True or false: the RMS of a window is normally distributed by construction. **Answer:** False. RMS squares every value, so it is non-negative and usually skewed: non-normal by construction (like energy, spectral power and peaks).
+3. Gapping vs batching? **Answer:** Gapping keeps only every g-th observation so the autocorrelation vanishes; batching groups consecutive observations into windows long enough to absorb the dependence and charts their summary features.
+
+**Medium — explain and compare**
+
+1. Window length and overlap: what does each trade off? **Answer:** A longer window gives more stable statistics and spectra but poorer time resolution. More overlap gives faster updates but redundant, autocorrelated features. A windowed spectrum shows when a frequency changes; the FFT of the whole signal doesn't.
+2. How do you check normality and independence qualitatively? **Answer:** Normality: a normal probability plot (ordered data vs expected cumulative probability; normal data lie on a line), or a histogram with two peaks or strong skew. Independence: the sample autocorrelation function; bars outside the dashed band mean significant autocorrelation.
+3. KDE bandwidth: what happens if it is too large or too small? **Answer:** Too large: underfitting, the estimate is over-smoothed and hides features of the distribution. Too small: overfitting, it follows the sample's quirks. Compare it with the empirical CDF.
+
+**Hard — apply and calculate**
+
+1. A force signal at 50 kHz is cut into 0.1 s windows with 50% overlap. How many samples per window, and how many feature values per second and per hour? Compare with the raw data. What does the overlap do to the features? **Answer:** 50,000·0.1 = 5,000 samples per window; the shift is 0.05 s, so 20 values per second and 72,000 per hour, against 180 million raw points per hour. The overlap makes consecutive features share data, so they are autocorrelated: check the ACF, or use gapping, batching or a model-based chart.
+2. In a normal probability plot of 20 values, which cumulative probability and which standard-normal quantile go with the smallest and the largest value? For a one-sided KDE chart with α = 0.0027, which percentile is the UCL? **Answer:** pᵢ = (i − 0.5)/n: 0.025 and 0.975, i.e. z ≈ −1.96 and +1.96. One-sided UCL = the 99.73rd percentile of the KDE, with LCL = 0 if the statistic can't be negative (two-sided: the 0.135th and the 99.865th).
+
+### L3.5 Smart manufacturing – PCA and multivariate process monitoring
+
+**Easy — check the basics**
+
+1. With p independent charts each at α, what is the familywise false-alarm probability? **Answer:** α′ = 1 − (1 − α)^p. Bonferroni (any dependence): α′ ≤ Σαᵢ, so use αᵢ = α\_fam/p.
+2. Why does the χ² (or T²) chart have only an upper limit? **Answer:** The statistic n(x̄ − μ)′Σ⁻¹(x̄ − μ) is a squared distance, so it can't be negative: LCL = 0. The χ² degrees of freedom equal the number of variables p.
+3. Scores vs loadings in PCA? **Answer:** Scores = the projections of the data on the principal components (the new variables); loadings = the eigenvector coefficients, i.e. the weights of the original variables in each component.
+
+**Medium — explain and compare**
+
+1. Explain regions A, B and C (two separate charts vs one χ² chart). **Answer:** Separate charts give a rectangle, the joint region is an ellipse. A: inside the rectangle, outside the ellipse = an out-of-control pair the separate charts miss (Type II). B: inside the ellipse, outside the rectangle on one variable = a false alarm (Type I). C: outside on both, inside the ellipse = a double false alarm.
+2. Why add an SSE chart to the T² chart on the retained PCs? **Answer:** T² only sees variation along the retained components; a new kind of anomaly can appear in the discarded directions. The squared reconstruction error catches it. Alarm if either chart is out.
+3. When do you run PCA on the correlation matrix instead of the covariance matrix? **Answer:** When the variables have different units or very different variances: standardise them (= correlation matrix). The two give different results and can't be converted into each other.
+
+**Hard — apply and calculate**
+
+1. Five independent charts each run at α = 0.01. Familywise α′ and ARL₀? With Bonferroni, what α per chart gives α\_fam = 0.05? **Answer:** α′ = 1 − 0.99⁵ ≈ 0.049, so ARL₀ ≈ 20 instead of 100. Bonferroni: αᵢ = 0.05/5 = 0.01, which widens every chart's limits and raises β.
+2. PCA on the correlation matrix of 5 standardised features gives eigenvalues 2.6, 1.3, 0.6, 0.3, 0.2. Find the explained and cumulative variance; how many PCs for a 90% threshold? **Answer:** The total is 5 (= p, as it must be for standardised data). Explained: 52%, 26%, 12%, 6%, 4%; cumulative: 52%, 78%, 90%, 96%, 100%. Keep 3 PCs, then chart T² on the 3 scores + SSE.
+3. Two standardised, independent variables (μ = 0, σ = 1, n = 1). A sample gives (1.8, 1.8). With α′ = 0.05, compare the χ² chart with two separate charts matched to the same α′. **Answer:** χ² = 1.8² + 1.8² = 6.48 > χ²₀.₀₅(2) = 5.99: out of control. Separate charts at α = 1 − √0.95 each use z ≈ 2.24, and 1.8 < 2.24 on both: in control. It is a region-A point: the separate charts miss it.
+
+### L3.6 Smart manufacturing – AI-driven monitoring and automation
+
+**Easy — check the basics**
+
+1. What are the support vectors of an SVM? **Answer:** The points closest to the separating hyperplane, on the edge of the margin: only they define the solution.
+2. How many classes does Phase I of SPC have, and which SVM variant fits it? **Answer:** One, the in-control data: the one-class SVM (support vector data description, SVDD).
+3. In federated learning, what leaves each factory? **Answer:** Only the model's parameter updates, not the raw data; a server aggregates them and sends the global model back.
+
+**Medium — explain and compare**
+
+1. What is the kernel trick? **Answer:** Replace inner products with a kernel K (e.g. RBF exp(−γ‖x − y‖²)): the boundary becomes non-linear in the original space while the algorithm stays the linear one, working implicitly in a high-dimensional feature space.
+2. How does a one-class SVM work as a control chart, and what goes wrong with a bad kernel parameter? **Answer:** It finds the minimum-volume region holding a chosen share of the Phase I data (the role of 1 − α). The statistic is each new point's kernel distance from the centre, the limit h is the boundary's distance. Overfitting (boundary hugging every point) gives false alarms; underfitting (a blob over empty space) misses shifts.
+3. Machine learning vs deep learning? **Answer:** In ML you design the features from domain knowledge (RMS, band energy…) and the algorithm classifies or predicts from them; in DL the network learns the features itself from raw data such as images.
+
+**Hard — apply and connect**
+
+1. A trained SVM has f(x) = −11 + 3x₁ + 4x₂, with the closest points at |f| = 1. Find the margin width and classify (2, 1) and (3, 2). **Answer:** ‖β‖ = √(3² + 4²) = 5, so the margin is 2/5 = 0.4 wide. f(2, 1) = −11 + 6 + 4 = −1: class −1, exactly on the margin edge, so it is a support vector. f(3, 2) = −11 + 9 + 8 = 6: class +1.
+2. Choose the monitoring method: (a) 3 features in two clusters (two operating modes); (b) 40 roughly normal, correlated features; (c) raw camera images of each part. **Answer:** (a) the T² ellipse would cover empty space, so a one-class SVM (or a p-dimensional KDE region). (b) PCA → T² on the retained scores + SSE. (c) deep learning that learns the features (or extracted features + PCA + T² if you need a light model on the machine).
 
 ## Background from the lectures (less exam-critical)
 

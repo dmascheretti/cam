@@ -27,12 +27,13 @@ The source of truth is [the study guide](https://claude.ai/artifact/WrGc96ueegSH
 | L3.5 | Smart manufacturing – PCA and multivariate process monitoring | [L3.5-smart-manufacturing-pca-and-multivariate-process-monitoring.md](chapters/L3.5-smart-manufacturing-pca-and-multivariate-process-monitoring.md) |
 | L3.6 | Smart manufacturing – AI-driven monitoring and automation | [L3.6-smart-manufacturing-ai-driven-monitoring-and-automation.md](chapters/L3.6-smart-manufacturing-ai-driven-monitoring-and-automation.md) |
 
-Each chapter file has four parts: slides and the professor's exam-relevant explanations (with slide images), the professor's background comments, the practice exercises, and the likely oral questions for that chapter.
+Each chapter file has five parts: slides and the professor's exam-relevant explanations (with slide images), the professor's background comments, the practice exercises, the likely oral questions, and a recap quiz (easy, medium and hard, answers hidden until you click) for that chapter.
 
 ## Across chapters
 
 - [Formula sheet and practice exercises](formula-sheet.md)
 - [Likely oral questions with model answers](oral-questions.md)
+- [Recap quizzes by chapter](quizzes.md)
 - [Cross-topic links for the oral](cross-topic-links.md)
 - [Background from the lectures](background.md)
 - [Full guide as one file](full-guide.md) (everything above in one page, with images and formulas)

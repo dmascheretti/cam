@@ -10,9 +10,11 @@ What it writes (paths relative to cam-study-guide/):
     chapters/<Lx.y-slug>.md      one file per lecture: slides + professor's
                                  exam-relevant comments + images, then the
                                  professor's background comments, the practice
-                                 exercises and the oral questions of that chapter
+                                 exercises, the oral questions and the recap
+                                 quiz of that chapter
     formula-sheet.md             the whole formula sheet + all exercises
     oral-questions.md            all likely oral questions
+    quizzes.md                   all recap quizzes, answers collapsed
     cross-topic-links.md         the cross-topic table
     background.md                all background comments, by chapter
     full-guide.md                the whole guide in one file
@@ -53,6 +55,11 @@ ORAL_MAP = {
     (2, 40): "L3.3", (2, 41): "L3.3", (2, 42): "L3.3",
     (2, 43): "L3.4", (2, 44): "L3.4", (2, 45): "L3.4",
     (2, 46): "L3.5", (2, 47): "L3.5", (2, 48): "L3.5", (2, 49): "L3.5",
+    # Questions added so that every chapter has at least four.
+    (2, 50): "L0.0", (2, 51): "L1.2", (2, 52): "L1.2", (2, 53): "L1.3",
+    (2, 54): "L1.3", (2, 55): "L1.5", (2, 56): "L1.5", (2, 57): "L1.7",
+    (2, 58): "L2.1", (2, 59): "L2.1", (2, 60): "L2.1", (2, 61): "L2.2",
+    (2, 62): "L2.2", (2, 63): "L3.1", (2, 64): "L3.1", (2, 65): "L3.6",
 }
 
 # Which practice exercise (letter of the formula-sheet subsection) belongs
@@ -179,6 +186,27 @@ def parse_oral(body):
     return by_chapter, intro
 
 
+QUIZ_RE = re.compile(r"^(\d+)\. (.*?)\s*\*\*Answer:\*\*\s*(.*)$")
+
+
+def render_quiz(lines):
+    """Turn quiz items written as "1. Question **Answer:** answer" into a
+    question followed by a collapsed answer, so you can test yourself
+    before you look. Lines without an answer are left as they are."""
+    out = []
+    for line in lines:
+        m = QUIZ_RE.match(line)
+        if m:
+            number, question, answer = m.groups()
+            out += ["%s. %s" % (number, question), "",
+                    "   <details><summary>Answer</summary>", "",
+                    "   " + answer, "",
+                    "   </details>", ""]
+        else:
+            out.append(line)
+    return out
+
+
 def render_images(needed, root, pdf_dir):
     missing = []
     for lecture, slide in sorted(needed):
@@ -221,10 +249,13 @@ def main():
     _, formula = find("Formula sheet")
     _, oral = find("Likely oral questions")
     _, background = find("Background from the lectures")
+    _, quizzes = find("Recap quizzes")
 
     chapters = [(t, b) for t, b in sections if CHAPTER_RE.match(t)]
     _, bg_subs = split_sections(background, 3)
     bg_by_chapter = {t.split()[0]: b for t, b in bg_subs}
+    _, quiz_subs = split_sections(quizzes, 3)
+    quiz_by_chapter = {t.split()[0]: b for t, b in quiz_subs}
     formula_pre, formula_subs = split_sections(formula, 3)
     oral_by_chapter, oral_intro = parse_oral(oral)
 
@@ -262,6 +293,12 @@ def main():
                               "[cross-topic links](../cross-topic-links.md)"
                               " and [all oral questions]"
                               "(../oral-questions.md).*"]
+        out += ["", "## Recap quiz", "",
+                "Easy, medium and hard questions to check yourself after "
+                "studying the chapter. Answer first, then click to see the "
+                "answer.", ""]
+        quiz = quiz_by_chapter.get(lecture)
+        out += render_quiz(trim(quiz)) if quiz else ["*No quiz yet.*"]
         with open(os.path.join(root, "chapters", fname), "w",
                   encoding="utf-8") as f:
             f.write("\n".join(convert_math(out)).rstrip() + "\n")
@@ -273,13 +310,15 @@ def main():
 
     # The whole guide in one file, with images and math rendered by GitHub.
     with open(os.path.join(root, "full-guide.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(convert_math(convert_images(lines, "", needed)))
-                .rstrip() + "\n")
+        f.write("\n".join(convert_math(render_quiz(
+            convert_images(lines, "", needed)))).rstrip() + "\n")
 
     write("formula-sheet.md", "Formula sheet and practice exercises",
           shift_headings(formula, -1))
     write("oral-questions.md", "Likely oral questions with model answers",
           oral)
+    write("quizzes.md", "Recap quizzes by chapter",
+          render_quiz(shift_headings(quizzes, -1)))
     write("cross-topic-links.md", "Cross-topic links for the oral", cross)
     write("background.md", "Background from the lectures (less "
           "exam-critical)", shift_headings(background, -1))
@@ -296,14 +335,16 @@ def main():
     for lecture, topic, fname in index_rows:
         readme.append("| %s | %s | [%s](chapters/%s) |"
                       % (lecture, topic, fname, fname))
-    readme += ["", "Each chapter file has four parts: slides and the "
+    readme += ["", "Each chapter file has five parts: slides and the "
                "professor's exam-relevant explanations (with slide images), "
                "the professor's background comments, the practice exercises, "
-               "and the likely oral questions for that chapter.", "",
+               "the likely oral questions, and a recap quiz (easy, medium and "
+               "hard, answers hidden until you click) for that chapter.", "",
                "## Across chapters", "",
                "- [Formula sheet and practice exercises](formula-sheet.md)",
                "- [Likely oral questions with model answers]"
                "(oral-questions.md)",
+               "- [Recap quizzes by chapter](quizzes.md)",
                "- [Cross-topic links for the oral](cross-topic-links.md)",
                "- [Background from the lectures](background.md)",
                "- [Full guide as one file](full-guide.md) (everything above "
